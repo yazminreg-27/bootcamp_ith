@@ -1,48 +1,48 @@
-# Tiny Tapeout project information
-project:
-  title:        "ALU 4-bit"
-  author:       "Yazmin Regueira"
-  discord:      ""
-  description:  "ALU de 4 bits con suma, resta, multiplicacion, division y operaciones logicas"
-  language:     "Verilog"
-  clock_hz:     0
-  tiles:        "1x1"
-  top_module:   "tt_um_alu_top"
-  source_files:
-    - "proyecto.v"
+name: test
+on: [push, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
 
-# The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
-# This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
-pinout:
-  # Inputs
-  ui[0]: "A0"
-  ui[1]: "A1"
-  ui[2]: "A2"
-  ui[3]: "A3"
-  ui[4]: "B0"
-  ui[5]: "B1"
-  ui[6]: "B2"
-  ui[7]: "B3"
+      - name: Install iverilog
+        shell: bash
+        run: sudo apt-get update && sudo apt-get install -y iverilog
 
-  # Outputs
-  uo[0]: "Y0"
-  uo[1]: "Y1"
-  uo[2]: "Y2"
-  uo[3]: "Y3"
-  uo[4]: "Y4"
-  uo[5]: "Y5"
-  uo[6]: "Y6"
-  uo[7]: "Y7"
+      # Set Python up and install cocotb
+      - name: Setup python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
 
-  # Bidirectional pins
-  uio[0]: "S0"
-  uio[1]: "S1"
-  uio[2]: "M"
-  uio[3]: "COUT"
-  uio[4]: "BOUT"
-  uio[5]: "ERR"
-  uio[6]: ""
-  uio[7]: ""
+      - name: Install Python packages
+        shell: bash
+        run: pip install -r test/requirements.txt
 
-# Do not change!
-yaml_version: 6
+      - name: Run tests
+        run: |
+          cd test
+          make clean
+          make
+          # make will return success even if the tests fail, so check results.xml for failed tests
+          python -m cocotb_tools.check_results results.xml
+
+      - name: Test Summary
+        uses: test-summary/action@v2.4
+        with:
+          paths: "test/results.xml"
+        if: always()
+
+      - name: upload waveform and test results
+        if: success() || failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: |
+            test/tb.fst
+            test/results.xml
+            test/output/*
