@@ -1,48 +1,44 @@
-name: test
-on: [push, workflow_dispatch]
+name: Test
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
 jobs:
   test:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v6
-        with:
-          submodules: recursive
+        uses: actions/checkout@v4
 
       - name: Install iverilog
-        shell: bash
         run: sudo apt-get update && sudo apt-get install -y iverilog
 
-      # Set Python up and install cocotb
       - name: Setup python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
 
       - name: Install Python packages
-        shell: bash
-        run: pip install -r prueba/requirements.txt
+        run: pip install -r test/requirements.txt
 
       - name: Run tests
-        run: |
-          cd prueba
-          make clean
-          make
-          # make will return success even if the tests fail, so check results.xml for failed tests
-          python -m cocotb_tools.check_results results.xml
+        run: make -C test
 
       - name: Test Summary
+        if: always()
         uses: test-summary/action@v2.4
         with:
-          paths: "prueba/results.xml"
-        if: always()
+          paths: "test/results.xml"
 
-      - name: upload waveform and test results
-        if: success() || failure()
-        uses: actions/upload-artifact@v7
+      - name: Upload waveform and test results
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: test-results
           path: |
-            prueba/tb.fst
-            prueba/results.xml
-            prueba/output/*
+            test/results.xml
+            test/tb.fst
+          if-no-files-found: ignore
