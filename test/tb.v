@@ -17,8 +17,8 @@ module tb ();
   wire [7:0] uio_out;
   wire [7:0] uio_oe;
 
-  // Cambia "tt_um_example" por el nombre exacto de tu módulo en src/proyecto.v
-  tt_um_example dut (
+  // Cambia "tt_um_alu_top" por el nombre exacto de tu módulo en src/project.v
+  tt_um_alu_top dut (
       .ui_in  (ui_in),
       .uo_out (uo_out),
       .uio_in (uio_in),
