@@ -2,7 +2,7 @@ yaml_version: 6
 
 project:
   title: "ALU"
-  author: ""
+  author: "Yazmin"
   discord: ""
   description: "ALU en Verilog"
   language: "Verilog"
