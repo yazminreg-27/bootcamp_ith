@@ -11,3 +11,32 @@ project:
   top_module: "tt_um_alu_top"
   source_files:
     - "project.v"
+
+  pinout:
+    ui:
+      - "A[0]"
+      - "A[1]"
+      - "A[2]"
+      - "A[3]"
+      - "B[0]"
+      - "B[1]"
+      - "B[2]"
+      - "B[3]"
+    uo:
+      - "Y[0]"
+      - "Y[1]"
+      - "Y[2]"
+      - "Y[3]"
+      - "Y[4]"
+      - "Y[5]"
+      - "Y[6]"
+      - "Y[7]"
+    uio:
+      - "S[0]"
+      - "S[1]"
+      - "M"
+      - "cout_sum"
+      - "bout_sub"
+      - "err_div"
+      - ""
+      - ""
