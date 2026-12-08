@@ -1,5 +1,4 @@
 yaml_version: 6
-
 project:
   title: "ALU"
   author: "Yazmin"
@@ -38,5 +37,5 @@ project:
       - "cout_sum"
       - "bout_sub"
       - "err_div"
-      - ""
-      - ""
+      - "nc0"
+      - "nc1"
